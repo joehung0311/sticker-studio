@@ -416,6 +416,8 @@
     });
 
     /* ================= 分頁 ================= */
+    /* v1.5.0：分頁列可左右滑動時，邊緣淡出提示「還有更多」，不再像被切掉一半 */
+    SS.edgeFade($('.scroll-tabs', el));
     function switchTab(name) {
       tab = name;
       $$('.scroll-tabs > .tab', el).forEach((t) => t.classList.toggle('on', t.dataset.tab === name));

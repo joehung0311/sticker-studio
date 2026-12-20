@@ -523,3 +523,9 @@ html:has(body[data-view="make"]) { scroll-padding-bottom: calc(var(--nav-h) + 84
 .mk-nav span b { display: block; font-size: .82rem; color: var(--brown); }
 @media (max-width: 380px) { .mk-nav .btn { padding-left: 12px; padding-right: 12px; } }
 .mk-tset { margin-top: 10px; }
+/* v1.5.0 驗收後細修 */
+.scroll-tabs.fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.scroll-tabs.fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px); mask-image: linear-gradient(to right, transparent, #000 44px); }
+.scroll-tabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+.coll-tabs .tab { white-space: nowrap; }
+@media (max-width: 420px) { .coll-tabs .tab { font-size: .8rem; padding-left: 2px; padding-right: 2px; } }

@@ -174,7 +174,13 @@
     (items || []).forEach((it) => walk(it, 0));
     return n;
   };
-  SS.fmtBytes =(n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+  /* 可水平捲動的列：依捲動位置在左右邊緣加淡出，提示還有內容 */
+  SS.edgeFade = function (box) {
+    if (!box) return;
+    const upd = () => { const max = box.scrollWidth - box.clientWidth; box.classList.toggle('fade-r', box.scrollLeft < max - 12); box.classList.toggle('fade-l', box.scrollLeft > 12); };
+    box.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); requestAnimationFrame(upd); setTimeout(upd, 300);
+  };
+  SS.fmtBytes = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
   SS.ts = () => { const d = new Date(); const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
 
   /* ---------- 提示詞產生器 ---------- */

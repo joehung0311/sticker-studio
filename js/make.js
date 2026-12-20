@@ -377,7 +377,7 @@
             box.innerHTML = `<h2>🪄 AI 生圖提示詞</h2>
               <div class="grid2"><label>提示詞語言<select id="mk-plang"><option value="zh">繁體中文</option><option value="en">English</option></select></label>
               <label id="mk-show-wrap">顯示<select id="mk-show"></select></label></div>
-              <p class="muted small">提示詞語言只影響給 AI 的說明文字；貼圖上的文字仍是「<span id="mk-tl"></span>」。</p>
+              <p class="muted small">提示詞語言只影響給 AI 看的說明；貼圖上的文字語言不變，仍是「<span id="mk-tl"></span>」。</p>
               <div class="note small" id="mk-textmode"></div>
               <textarea id="mk-prompt" class="prompt-text" rows="12" aria-label="提示詞"></textarea>
               <div class="btn-row"><button type="button" class="btn primary" data-pa="copy">📋 複製</button>
