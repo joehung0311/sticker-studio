@@ -54,8 +54,9 @@ with sync_playwright() as p:
     pg.click('#mk-count [data-n="8"]'); pg.wait_for_timeout(400)
 
     # ===== 2. 多張匯入：從 STEP 6 匯入 3 張 AI 圖（App 加字）=====
-    pg.evaluate("(()=>{const d=SS.draft.get(); d.aiText=false; SS.draft.set(d);})()")
+    # v1.5.0 起預設為「AI 不畫字」；前面測試切換過，這裡用畫面上的按鈕切回 App 加字（不從背後改儲存資料）
     pg.click('.stepper [data-go="6"]'); pg.wait_for_timeout(300)
+    if pg.evaluate("SS.draft.get().aiText"): pg.click('#mk-textmode [data-aitext="0"]'); pg.wait_for_timeout(300)
     pg.set_input_files('#mk-imp', files=[F(f'a{i}.png', img(COLS[i])) for i in range(3)])
     pg.wait_for_selector('#ed-qbox:not([hidden])'); pg.wait_for_timeout(500)
     check('加工室可一次匯入多張（批次佇列 3 張）', pg.locator('#ed-queue button').count() == 3, pg.inner_text('#ed-qtitle'))

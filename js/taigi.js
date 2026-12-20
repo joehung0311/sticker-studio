@@ -73,7 +73,7 @@
     const m = SS.taigi.mode();
     return `
       <div class="seg mode-seg" role="radiogroup" aria-label="文字模式">${SS.TAIGI_MODES.map(([k, n]) => `<label><input type="radio" name="tgmode" value="${k}" ${k === m ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
-      <div class="row gap mt"><input type="search" id="tg-q" placeholder="🔍 搜尋台語、華語或諧音" class="grow"><button class="btn ghost nowrap" id="tg-rand">🎲 隨機</button></div>
+      <div class="row gap mt"><input type="search" id="tg-q" placeholder="🔍 台語、華語或諧音" aria-label="搜尋台語、華語或諧音" class="grow"><button class="btn ghost nowrap" id="tg-rand">🎲 隨機</button></div>
       <div class="chips cat-tabs mt" id="tg-cats"><button class="chip on" data-cat="">全部</button><button class="chip" data-cat="fav">⭐ 收藏</button>${d.categories.map((c) => `<button class="chip" data-cat="${c.id}">${c.emoji} ${esc(c.name)}</button>`).join('')}</div>
       <p class="muted small" id="tg-count"></p>
       <div class="tg-list" id="tg-list"></div>`;

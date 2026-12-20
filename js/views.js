@@ -24,6 +24,15 @@
         <img src="assets/icons/icon-192.png" alt="今天貼什麼？App 圖示" class="hero-logo-s" width="64" height="64">
         <div><h1>今天貼什麼？</h1><p class="slogan">生活有百種心情，貼圖不必只有一種。</p><p class="brand-by">白話實驗室 出品・baihua.tw</p></div>
       </section>
+      <section class="what-is" aria-label="這個 App 怎麼運作">
+        <p class="wi-lead"><b>這裡不直接生圖。</b>本站是「AI 提示詞產生器＋本機貼圖加工室」，圖片由外部 AI 產生：</p>
+        <ol class="wi-flow">
+          <li><i aria-hidden="true">✍️</i><b>在這裡</b><small>設定角色、產生提示詞</small></li>
+          <li><i aria-hidden="true">🤖</i><b>到外部 AI</b><small>ChatGPT、Gemini 等生圖</small></li>
+          <li><i aria-hidden="true">✂️</i><b>回到這裡</b><small>加字、切圖、打包上架</small></li>
+        </ol>
+        <p class="wi-note">純文字貼圖不需要外部 AI，直接在這裡做成 PNG。</p>
+      </section>
       <a class="main-cta" href="#make"><span class="mc-num">01</span><span><b>開始製作貼圖</b><small>照片・原創角色・純文字｜華語・台語・金門話・英日韓</small></span><i>→</i></a>
       ${resume}
       <nav class="main-list" aria-label="主要功能">
@@ -31,7 +40,6 @@
         <a href="#collection"><span class="mc-num">03</span><span><b>我的貼圖收藏</b><small>作品・角色設定・常用文字・我的家鄉話</small></span><i>→</i></a>
       </nav>
       <div id="install-cta"></div>
-      <section class="how"><b>三步完成</b><ol><li>設定角色、文字與樣式</li><li>複製提示詞去 AI 生圖（純文字免 AI）</li><li>回加工室調整、下載 PNG</li></ol></section>
       <nav class="sub-links" aria-label="其他">
         <a href="#guide">使用教學</a><a href="#share">分享 App</a><a href="#install">安裝至手機</a><a href="#about">關於本 App</a><a href="#privacy">隱私權說明</a><a href="#version">版本資訊 v${SS.VERSION}</a>
       </nav>`;
@@ -39,9 +47,10 @@
       if (!SS.ls.get('welcomed', false)) {
         SS.ls.set('welcomed', true);
         setTimeout(() => SS.modal(`<h3>歡迎來到「今天貼什麼？」</h3>
+          <p class="note"><b>先說清楚：這裡不直接生圖。</b>本站幫你寫好生圖提示詞，圖片請到 ChatGPT、Gemini 等外部 AI 產生，再帶回來加字、切圖、打包。</p>
           <ol class="steps"><li><b>按「開始製作貼圖」</b>：選照片、原創角色或純文字。</li>
-          <li><b>照著步驟設定</b>：角色、文字語言、樣式與張數。</li>
-          <li><b>產生結果</b>：複製提示詞去 AI 生圖，或直接下載純文字貼圖。</li></ol>
+          <li><b>照著步驟設定</b>：角色、文字語言、樣式與張數，最後拿到提示詞。</li>
+          <li><b>到外部 AI 生圖，再帶回加工室</b>：加字、切成 LINE 尺寸、下載。純文字貼圖不用外部 AI，直接下載。</li></ol>
           <p class="note">不用註冊、不用 API Key。照片只在你的瀏覽器處理，不會上傳。</p>
           <button class="btn primary block" onclick="SS.closeModal()">開始玩 ✨</button>`), 300);
       }

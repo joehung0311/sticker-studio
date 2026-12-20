@@ -100,8 +100,16 @@
     name: '', charType: '貓咪', customType: '', appearance: '', hair: '', outfit: '', colors: '奶油白＋蜜桃橘',
     text2: '', design: null,
     personality: '元氣滿滿', expression: '開心大笑', action: '揮手打招呼', prop: '無',
-    style: 'qban', customStyle: '', text: '早安', noText: false, aiText: true, transparent: true
+    style: 'qban', customStyle: '', text: '早安', noText: false, aiText: false, transparent: true
   });
+
+  /* v1.5.0 一次性調整：預設改為「AI 不畫字，由 App 加字」（中文字最準）。
+     舊版草稿的 aiText:true 多半只是舊預設值，升級時改回新預設一次；之後使用者自己切換會被保留。 */
+  if (!SS.ls.get('m150_aiText', false)) {
+    const old = SS.ls.get('draft', null);
+    if (old && old.aiText === true) { old.aiText = false; SS.ls.set('draft', old); }
+    SS.ls.set('m150_aiText', true);
+  }
 
   /* ---------- 剪貼簿 ---------- */
   SS.copy = async function (text, okMsg = '已複製到剪貼簿') {
@@ -158,7 +166,21 @@
     });
   };
   SS.canvasToBlob = (cv, type = 'image/png') => new Promise((res) => cv.toBlob(res, type));
-  SS.fmtBytes = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
+  /* 收藏項目實際佔用：加總項目內所有圖片 Blob（含可再編輯的原圖與圖層） */
+  SS.itemsBytes = function (items) {
+    let n = 0; const seen = new Set();
+    const walk = (v, depth) => {
+      if (typeof v === 'string') { if (v.startsWith('data:')) n += v.length; return; }
+      if (!v || typeof v !== 'object' || depth > 6 || seen.has(v)) return; seen.add(v);
+      if (typeof Blob !== 'undefined' && v instanceof Blob) { n += v.size; return; }
+      if (v instanceof ArrayBuffer) { n += v.byteLength; return; }
+      if (ArrayBuffer.isView(v)) { n += v.byteLength; return; }
+      (Array.isArray(v) ? v : Object.values(v)).forEach((x) => walk(x, depth + 1));
+    };
+    (items || []).forEach((it) => walk(it, 0));
+    return n;
+  };
+  SS.fmtBytes =(n) => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB';
   SS.ts = () => { const d = new Date(); const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
 
   /* ---------- 提示詞產生器 ---------- */

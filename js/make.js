@@ -26,6 +26,7 @@
           <section class="card mk-step" data-step="1">
             <h2>STEP 1｜要做哪一種貼圖？</h2>
             <div class="type-pick" role="radiogroup">${TYPES.map(([k, ic, n, s]) => `<label class="type-opt"><input type="radio" name="mktype" value="${k}"><span><i>${ic}</i><b>${n}</b><small>${s}</small></span></label>`).join('')}</div>
+            <p class="flow-note small" id="mk-flownote"></p>
             <div id="mk-photo" class="mt">
               <label class="drop small-drop"><input type="file" id="mk-file" accept="image/*" hidden><div id="mk-photo-empty"><div class="drop-ic">🖼️</div><b>選擇照片</b><small>只在你的裝置顯示，不會上傳</small></div><img id="mk-photo-img" alt="照片預覽" hidden></label>
               <div class="btn-row" id="mk-photo-acts" hidden><button type="button" class="btn sm ghost" id="mk-photo-change">🔄 更換照片</button><button type="button" class="btn sm ghost" id="mk-photo-clear">🗑️ 移除照片</button></div>
@@ -175,8 +176,11 @@
         $$('.stepper button', el).forEach((b) => { const n = +b.dataset.go; b.classList.toggle('on', n === mk.step); b.classList.toggle('done', n < mk.step && applicable(n)); b.disabled = !applicable(n); b.title = applicable(n) ? '' : '純文字貼圖不需要這一步'; });
         $('#mk-prev', el).disabled = mk.step === 1;
         $('#mk-next', el).hidden = mk.step === 6;
-        $('#mk-stepname', el).textContent = `步驟 ${mk.step}／6・${STEPS[mk.step - 1][1]}`;
+        $('#mk-stepname', el).innerHTML = `步驟 ${mk.step}／6<b>${STEPS[mk.step - 1][1]}</b>`;
         el.classList.toggle('at-result', mk.step === 6);
+        $('#mk-flownote', el).innerHTML = isAI()
+          ? '🤖 <b>圖片要到外部 AI 產生。</b>完成六個步驟後，這裡會給你提示詞，請貼到 ChatGPT、Gemini 等 AI 生圖，再把圖片帶回來加字、切圖。'
+          : '🔤 <b>純文字貼圖不需要外部 AI。</b>完成步驟後，直接在這裡下載 PNG。';
         $('#mk-photo', el).hidden = mk.type !== 'photo';
         $('#mk-charbox', el).hidden = mk.type === 'photo';
         $$('.ai-only', el).forEach((x) => { x.hidden = !isAI(); });
@@ -433,10 +437,10 @@
         if (box.dataset.mode !== 'text') {
           box.dataset.mode = 'text';
           box.innerHTML = `<h2>🔤 即時預覽</h2>
-            <div class="grid2"><label>尺寸<select id="mk-frame">${Object.entries(FR).map(([k, v]) => `<option value="${k}">${v[2]}</option>`).join('')}</select></label>
-            <label>背景<select id="mk-bg"><option value="">透明</option><option value="#FFFFFF">白色</option><option value="#FFF8EE">奶油白</option><option value="#FFE3D2">蜜桃粉</option><option value="#E6F0E2">鼠尾草綠</option></select></label></div>
             <div class="canvas-wrap checker"><canvas id="mk-cv" aria-label="文字貼圖預覽"></canvas></div>
             <div class="btn-row"><button type="button" class="btn primary" id="mk-png">⬇️ 下載 PNG</button><button type="button" class="btn sage" id="mk-toeditor">✂️ 到加工室微調</button><button type="button" class="btn" id="mk-save">💗 存到收藏</button><button type="button" class="btn ghost" id="mk-pack1">📦 加入上架包</button></div>
+            <div class="grid2 mk-tset"><label>尺寸<select id="mk-frame">${Object.entries(FR).map(([k, v]) => `<option value="${k}">${v[2]}</option>`).join('')}</select></label>
+            <label>背景<select id="mk-bg"><option value="">透明</option><option value="#FFFFFF">白色</option><option value="#FFF8EE">奶油白</option><option value="#FFE3D2">蜜桃粉</option><option value="#E6F0E2">鼠尾草綠</option></select></label></div>
             <p class="small"><a href="#pack">📦 查看上架包 →</a></p>
             <div id="mk-batch" hidden><div class="field-label">整套預覽</div><div class="tiles" id="mk-tiles"></div>
               <label class="ck"><input type="checkbox" id="mk-extra" checked> ZIP 內附主圖 main.png 與標籤圖 tab.png（用第 1 張）</label>

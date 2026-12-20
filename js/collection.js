@@ -38,7 +38,20 @@
         const cur = $('#co-cat', el).value;
         $('#co-cat', el).innerHTML = `<option value="">全部分類（${all.length}）</option>` + cats.map((c) => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
         render();
-        if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then((s) => { $('#co-usage', el).textContent = `已使用約 ${SS.fmtBytes(s.usage || 0)}`; });
+        showUsage();
+      }
+      /* v1.5.0：瀏覽器回報的用量包含 App 的離線快取（程式、圖示、字型）與加工暫存，
+         不能直接當成「收藏用了多少」。收藏大小改為逐張實際計算，其餘另外標示。 */
+      async function showUsage() {
+        const box = $('#co-usage', el); const works = SS.itemsBytes(all);
+        let line = `收藏 ${all.length} 件作品，約 ${SS.fmtBytes(works)}`;
+        try {
+          if (navigator.storage && navigator.storage.estimate) {
+            const s = await navigator.storage.estimate(); const other = Math.max(0, (s.usage || 0) - works);
+            if (other > 0) line += `。另有約 ${SS.fmtBytes(other)} 是 App 本身的離線檔案（程式、圖示、字型）與加工暫存，讓 App 可以離線使用，不是你的作品。`;
+          }
+        } catch (e) { /* 部分瀏覽器不提供用量，略過 */ }
+        box.textContent = line;
       }
       function render() {
         urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
