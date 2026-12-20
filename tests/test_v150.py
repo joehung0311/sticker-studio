@@ -86,14 +86,23 @@ with sync_playwright() as p:
         ctx2.close()
         ctx.close()
 
-    # ---- 4b. 舊版草稿升級：舊預設 aiText:true 改為新預設一次，之後尊重使用者選擇 ----
-    ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-    ctx.add_init_script("""if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('ss_welcomed','true');localStorage.setItem('ss_draft',JSON.stringify({text:'舊草稿',aiText:true}));}""")
-    pg = ctx.new_page(); pg.goto(BASE + '#make'); pg.wait_for_selector('.stepper')
-    check('4. 舊版草稿升級後改用新預設（App 加字），文字保留', pg.evaluate("SS.draft.get().aiText") is False and pg.evaluate("SS.draft.get().text") == '舊草稿')
+    # ---- 4b. 既有草稿不被升級覆蓋：新預設只用在新建草稿 ----
+    def legacy(draft_json):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        c.add_init_script("if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('ss_welcomed','true');localStorage.setItem('ss_draft',JSON.stringify(" + draft_json + "));}")
+        g = c.new_page(); g.goto(BASE + '#make'); g.wait_for_selector('.stepper'); return c, g
+    ctx, pg = legacy("{text:'舊草稿',aiText:true}")
+    check('4. 既有草稿選「AI 直接畫字」：升級後保留，不被新預設覆蓋', pg.evaluate("SS.draft.get().aiText") is True and pg.evaluate("SS.draft.get().text") == '舊草稿')
     pg.evaluate("document.querySelector('input[name=mktype][value=char]').click()"); pg.evaluate("document.querySelector('.stepper [data-go=\"3\"]').click()"); pg.wait_for_timeout(150)
-    pg.click('input[name=mkai][value="1"]', force=True); pg.wait_for_timeout(200); pg.reload(); pg.wait_for_selector('.stepper'); pg.wait_for_timeout(300)
-    check('4. 使用者自己改成「AI 直接畫字」，重新整理後保留', pg.evaluate("SS.draft.get().aiText") is True)
+    check('4. 既有草稿的畫面選項也維持「讓 AI 直接畫字」', pg.is_checked('input[name=mkai][value="1"]'))
+    pg.reload(); pg.wait_for_selector('.stepper'); pg.wait_for_timeout(300)
+    check('4. 重新整理多次後仍保留原選擇', pg.evaluate("SS.draft.get().aiText") is True)
+    ctx.close()
+    ctx, pg = legacy("{text:'舊草稿',aiText:false}")
+    check('4. 既有草稿選「App 加字」：照樣保留', pg.evaluate("SS.draft.get().aiText") is False)
+    ctx.close()
+    ctx, pg = legacy("{text:'很舊的草稿'}")
+    check('4. 沒有記錄這個欄位的極舊草稿：沿用當時的舊預設，不改變', pg.evaluate("SS.draft.get().aiText") is True)
     ctx.close()
 
     # ---- 5. 收藏用量 ----

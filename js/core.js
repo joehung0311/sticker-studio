@@ -93,7 +93,9 @@
   };
   /* 目前草稿（跨頁共用） */
   SS.draft = {
-    get: () => Object.assign(SS.defaultDraft(), SS.ls.get('draft', {})),
+    /* v1.5.0：新預設「AI 不畫字」只用在新建的草稿；已存在的草稿一律保留原本設定。
+       （極舊草稿若沒有 aiText 欄位，沿用當時的舊預設「AI 畫字」，不在升級時改變它。） */
+    get() { const saved = SS.ls.get('draft', null); const base = SS.defaultDraft(); if (saved && !('aiText' in saved)) base.aiText = true; return Object.assign(base, saved || {}); },
     set(patch) { SS.ls.set('draft', Object.assign(SS.draft.get(), patch)); }
   };
   SS.defaultDraft = () => ({
@@ -102,14 +104,6 @@
     personality: '元氣滿滿', expression: '開心大笑', action: '揮手打招呼', prop: '無',
     style: 'qban', customStyle: '', text: '早安', noText: false, aiText: false, transparent: true
   });
-
-  /* v1.5.0 一次性調整：預設改為「AI 不畫字，由 App 加字」（中文字最準）。
-     舊版草稿的 aiText:true 多半只是舊預設值，升級時改回新預設一次；之後使用者自己切換會被保留。 */
-  if (!SS.ls.get('m150_aiText', false)) {
-    const old = SS.ls.get('draft', null);
-    if (old && old.aiText === true) { old.aiText = false; SS.ls.set('draft', old); }
-    SS.ls.set('m150_aiText', true);
-  }
 
   /* ---------- 剪貼簿 ---------- */
   SS.copy = async function (text, okMsg = '已複製到剪貼簿') {
